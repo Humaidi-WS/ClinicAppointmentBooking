@@ -6,6 +6,7 @@ namespace ClinicAppointmentBooking.API.Models;
 public enum AppointmentStatus
 {
     Upcoming,
+    Underway,
     Completed,
     Cancelled,
 }

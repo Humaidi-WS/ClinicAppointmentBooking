@@ -97,6 +97,12 @@ public class AppointmentService(AppDbContext context, TimeProvider timeProvider)
         if (!await context.Doctors.AnyAsync(d => d.Id == doctorId, cancellationToken))
             return (false, "Doctor not found.", null);
 
+        int ph;
+        if (!int.TryParse(phoneNumber, out ph))
+        {
+            return (false, "The phone number cannot cantains letters.", null);
+        }
+
         // Create a new patient record for each booking
         var patient = new Patient
         {
@@ -175,7 +181,8 @@ public class AppointmentService(AppDbContext context, TimeProvider timeProvider)
             .OrderByDescending(a => a.StartTime)
             .ToListAsync(cancellationToken);
 
-        return appointments.Select(appointment => new PatientAppointmentDto(appointment.Id, appointment.DoctorId, $"{appointment.Doctor!.FirstName} {appointment.Doctor!.LastName}", appointment.Doctor!.Specialty, appointment.StartTime, appointment.AppointmentStatus)).ToList();
+
+        return appointments.Select(appointment => new PatientAppointmentDto(appointment.Id, appointment.DoctorId, $"{appointment.Doctor!.FirstName} {appointment.Doctor!.LastName}", appointment.Doctor!.Specialty, appointment.StartTime, appointment.StartTime < DateTime.Now ? AppointmentStatus.Completed.ToString() : (DateTime.Now >= appointment.StartTime && DateTime.Now <= appointment.StartTime.AddMinutes(3)) ? AppointmentStatus.Underway.ToString() : appointment.AppointmentStatus)).ToList();
     }
 
 
